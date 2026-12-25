@@ -8,3 +8,4 @@ t/00_compile.t
 t/01_basic.t
 t/02_meta_upgrade.t
 t/03_complex_prereqs.t
+t/04_old_eumm.t
