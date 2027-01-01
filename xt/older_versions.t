@@ -71,8 +71,9 @@ for my $dist (@targets) {
           note "$dist is skipped because of loading errors";
           return;
         }
-        my $res = `prove -I $distdir/lib -lvw t/01_basic.t`;
-        unlike $res => qr/not ok/;
+        my $res = `prove -I $distdir/lib -lvw t`;
+        like $res => qr/^Result: PASS/m, "t/ passes with $dist";
+        unlike $res => qr/^\s*not ok/m, "no failures with $dist";
         note $res;
     }, developer_releases => 1,);
 }
