@@ -29,7 +29,7 @@ for my $eumm_version ('6.66', '') {
   my $v = $eumm_version || $ExtUtils::MakeMaker::VERSION;
   my $ranges = $at_least->($v, '7.05_01');
   # where test requires go (see the bonus part of the module)
-  my $build_key = $at_least->($v, '6.66_03') ? 'TEST_REQUIRES'
+  my $build_key = $at_least->($v, '6.63_03') ? 'TEST_REQUIRES'
                 : $at_least->($v, '6.56')    ? 'BUILD_REQUIRES'
                 :                              'PREREQ_PM';
 

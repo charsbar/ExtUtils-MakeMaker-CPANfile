@@ -128,7 +128,7 @@ sub import {
       # As EUMM 6.17 is our prereq, we can safely ignore the keys
       # defined before 6.17.
       {
-        last if _eumm('6.66_03');
+        last if _eumm('6.63_03');
         if (my $r = delete $params{TEST_REQUIRES}) {
           _merge(\%params, _hash2req($r), 'BUILD_REQUIRES');
         }

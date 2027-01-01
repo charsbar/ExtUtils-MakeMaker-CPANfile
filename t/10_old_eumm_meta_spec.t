@@ -26,6 +26,12 @@ my $cwd = Cwd::cwd();
 my $testdir = "$FindBin::Bin/tmp-$$";
 
 for my $eumm_version ('6.66', '') {
+  # The installed EUMM can't pretend to be a newer one: it doesn't know
+  # the params that this module keeps for the newer one.
+  if ($eumm_version && !eval { ExtUtils::MakeMaker->VERSION($eumm_version); 1 }) {
+    note "skipped EUMM $eumm_version with the older EUMM $ExtUtils::MakeMaker::VERSION";
+    next;
+  }
   my $label = $eumm_version ? "EUMM $eumm_version" : "installed EUMM";
   my $set_version = $eumm_version
     ? "\$ExtUtils::MakeMaker::VERSION = '$eumm_version';"

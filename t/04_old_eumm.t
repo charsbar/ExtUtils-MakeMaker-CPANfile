@@ -5,15 +5,17 @@ use File::Path;
 use FindBin;
 use Cwd ();
 
-# With an EUMM that doesn't know TEST_REQUIRES (< 6.66_03) or BUILD_REQUIRES
+# With an EUMM that doesn't know TEST_REQUIRES (< 6.63_03) or BUILD_REQUIRES
 # (< 6.56), the test/build requires from cpanfile are moved to an older key.
 # Pretend to be such an EUMM by lowering $ExtUtils::MakeMaker::VERSION.
 
 my $cwd = Cwd::cwd();
 my $testdir = "$FindBin::Bin/tmp-$$";
 
-for my $eumm_version ('6.66', '6.55') {
-  my $expected_key = $eumm_version eq '6.66' ? 'BUILD_REQUIRES' : 'PREREQ_PM';
+for my $eumm_version ('6.66', '6.63_02', '6.55') {
+  my $expected_key = $eumm_version eq '6.66'    ? 'TEST_REQUIRES'
+                   : $eumm_version eq '6.63_02' ? 'BUILD_REQUIRES'
+                   :                              'PREREQ_PM';
   my $ok = eval {
     rmtree $testdir if -d $testdir;
     mkpath $testdir;
