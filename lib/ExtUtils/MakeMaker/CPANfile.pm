@@ -83,7 +83,17 @@ sub import {
               }
           }
       }
-      if ($requires_2_0) { # for better recommends support
+      if ($requires_2_0 && !_eumm('6.67_04')) {
+          # EUMM < 6.67_04 removes all the prereqs if meta-spec is
+          # specified in META_ADD/META_MERGE (RT#85406). Use meta-spec 1.4
+          # keys instead, which only support runtime recommends/conflicts.
+          my $tmp_prereqs = delete $params{META_MERGE}{prereqs};
+          for my $type (qw/recommends conflicts/) {
+              my $req = $tmp_prereqs->{runtime}{$type} or next;
+              _merge($params{META_MERGE}, _hash2req($req), $type);
+          }
+      }
+      elsif ($requires_2_0) { # for better recommends support
           # stash prereqs, which is already converted
           my $tmp_prereqs = delete $params{META_MERGE}{prereqs};
 
