@@ -24,6 +24,7 @@ my $json = <<'META_END';
 }
 META_END
 (my $json_without = $json) =~ s/ExtUtils::MakeMaker::CPANfile/ExtUtils::MakeMaker/;
+(my $json_zero = $json) =~ s/"0\.06"/"0"/;
 
 my $yml = <<'META_END';
 ---
@@ -46,6 +47,7 @@ test('META.json', { 'META.json' => $json }, '', '0.06');
 test('META.yml', { 'META.yml' => $yml }, '', '0.06');
 test('META.json without EUMM::CPANfile', { 'META.json' => $json_without }, '', $current);
 test('broken META.json', { 'META.json' => '{' }, '', $current);
+test('META.json with version 0 (any version)', { 'META.json' => $json_zero }, '', '0');
 test('META.json, and a lower version in cpanfile', { 'META.json' => $json }, '0.04', '0.06');
 test('META.json, and a higher version in cpanfile', { 'META.json' => $json }, '0.08', '0.08');
 

@@ -54,10 +54,12 @@ sub import {
 
       # Add myself to configure requires (if possible).
       # A release's META already says which version it needs: keep that
-      # when a user configures it, whatever version is installed there.
+      # when a user configures it, whatever version is installed there
+      # (even if it is 0, which means any version).
+      my $released_with = _released_with($root, \%params);
       _merge(
          \%params,
-         _req('ExtUtils::MakeMaker::CPANfile' => _released_with($root, \%params) || $VERSION),
+         _req('ExtUtils::MakeMaker::CPANfile' => defined $released_with ? $released_with : $VERSION),
          _eumm('6.52') ? 'CONFIGURE_REQUIRES' : undef,
       );
 
