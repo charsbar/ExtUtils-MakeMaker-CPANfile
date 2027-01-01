@@ -1,10 +1,22 @@
 use strict;
 use warnings;
 use File::Temp;
+use File::Basename ();
+use File::Spec;
+use Config;
 use Test::More;
 
 plan skip_all => 'this is an author test.' unless $ENV{AUTHOR_TESTING};
 plan skip_all => 'requires WorePAN' unless eval { require WorePAN; WorePAN->VERSION(0.04); 1 };
+
+# Use the perl running this test (and its prove), not the ones in PATH
+my ($prove) = grep { -f $_ }
+  map { File::Spec->catfile($_, 'prove') }
+  grep { defined $_ && length $_ }
+  (File::Basename::dirname($^X), @Config{qw/installscript installsitescript/});
+plan skip_all => "prove for $^X is not found" unless $prove;
+my $perl = qq{"$^X"};
+$prove = qq{"$prove"};
 
 # Versions around the changes that matter to this module
 # (see the Changes of ExtUtils-MakeMaker)
@@ -66,12 +78,12 @@ for my $dist (@targets) {
     );
     $worepan->walk(callback => sub {
         my $distdir = shift;
-        my $eumm = `perl -I $distdir/lib -MExtUtils::MakeMaker -e 1 2>&1`;
+        my $eumm = `$perl -I "$distdir/lib" -MExtUtils::MakeMaker -e 1 2>&1`;
         if ($eumm =~ /syntax error/) {
           note "$dist is skipped because of loading errors";
           return;
         }
-        my $res = `prove -I $distdir/lib -lvw t`;
+        my $res = `$perl $prove -I "$distdir/lib" -lvw t`;
         like $res => qr/^Result: PASS/m, "t/ passes with $dist";
         unlike $res => qr/^\s*not ok/m, "no failures with $dist";
         note $res;
