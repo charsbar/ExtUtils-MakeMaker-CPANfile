@@ -49,18 +49,28 @@ test('broken META.json', { 'META.json' => '{' }, '', $current);
 test('META.json, and a lower version in cpanfile', { 'META.json' => $json }, '0.04', '0.06');
 test('META.json, and a higher version in cpanfile', { 'META.json' => $json }, '0.08', '0.08');
 
+# A META of another (older) release, e.g. left in a checkout, isn't of
+# the release being configured. Its version shouldn't be carried over.
+my $version_pm = "package Test::EUMM::CPANfile;\nour \$VERSION = '%s';\n1;\n";
+test('META.json of an older release', { 'META.json' => $json }, '', $current, "VERSION => '0.02'");
+test('META.yml of an older release', { 'META.yml' => $yml }, '', $current, "VERSION => '0.02'");
+test('META.json, and the same version written differently', { 'META.json' => $json }, '', '0.06', "VERSION => '0.010'");
+test('META.json, and VERSION_FROM', { 'META.json' => $json, 'Version.pm' => sprintf($version_pm, '0.01') }, '', '0.06', "VERSION_FROM => 'Version.pm'");
+test('META.json of an older release, and VERSION_FROM', { 'META.json' => $json, 'Version.pm' => sprintf($version_pm, '0.02') }, '', $current, "VERSION_FROM => 'Version.pm'");
+
 sub test {
-  my ($name, $files, $in_cpanfile, $expected) = @_;
+  my ($name, $files, $in_cpanfile, $expected, $version) = @_;
+  $version = "VERSION => '0.01'" unless defined $version;
 
   mkpath $testdir;
   chdir $testdir or die $!;
   my %files = (
     %$files,
-    'Makefile.PL' => <<'MK_END',
+    'Makefile.PL' => <<"MK_END",
 use strict;
 use warnings;
 use ExtUtils::MakeMaker::CPANfile;
-WriteMakefile(NAME => 'Test::EUMM::CPANfile', AUTHOR => 'Test', VERSION => '0.01');
+WriteMakefile(NAME => 'Test::EUMM::CPANfile', AUTHOR => 'Test', $version);
 MK_END
     'cpanfile' => $in_cpanfile
       ? "on configure => sub { requires 'ExtUtils::MakeMaker::CPANfile', '$in_cpanfile' };\n"

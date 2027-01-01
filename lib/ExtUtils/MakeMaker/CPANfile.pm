@@ -57,7 +57,7 @@ sub import {
       # when a user configures it, whatever version is installed there.
       _merge(
          \%params,
-         _req('ExtUtils::MakeMaker::CPANfile' => _released_with($root) || $VERSION),
+         _req('ExtUtils::MakeMaker::CPANfile' => _released_with($root, \%params) || $VERSION),
          _eumm('6.52') ? 'CONFIGURE_REQUIRES' : undef,
       );
 
@@ -175,18 +175,47 @@ sub import {
   }
 }
 
+# A META is of the release being configured only when its version is the
+# same as the one in WriteMakefile params. Otherwise it is a stale one
+# (e.g. left from an older release in a checkout), and its version
+# shouldn't be carried over to the next release.
 sub _released_with {
-  my $root = shift;
+  my ($root, $params) = @_;
+  my $dist_version = _dist_version($params);
+  return unless defined $dist_version;
   for my $file (map { catfile($root, $_) } qw/META.json META.yml/) {
     next unless -f $file;
     return eval {
       require CPAN::Meta;
-      CPAN::Meta->load_file($file)->effective_prereqs
+      my $meta = CPAN::Meta->load_file($file);
+      return unless _same_version($meta->version, $dist_version);
+      $meta->effective_prereqs
         ->requirements_for('configure', 'requires')
         ->requirements_for_module('ExtUtils::MakeMaker::CPANfile');
     };
   }
   return;
+}
+
+# The version of the distribution, from VERSION or VERSION_FROM
+# (relative to the current directory, as in EUMM).
+sub _dist_version {
+  my $params = shift;
+  return $params->{VERSION} if defined $params->{VERSION};
+  return unless defined $params->{VERSION_FROM};
+  my $version = eval {
+    require ExtUtils::MM_Unix;
+    ExtUtils::MM_Unix->parse_version($params->{VERSION_FROM});
+  };
+  return if !defined $version or $version eq 'undef';
+  $version;
+}
+
+sub _same_version {
+  my ($x, $y) = @_;
+  return unless defined $x && defined $y;
+  return 1 if $x eq $y;
+  eval { version->parse($x) == version->parse($y) } ? 1 : 0;
 }
 
 sub _eumm {
