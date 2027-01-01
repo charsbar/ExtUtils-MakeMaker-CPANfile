@@ -52,10 +52,12 @@ sub import {
          _eumm('6.52') ? 'CONFIGURE_REQUIRES' : undef,
       );
 
-      # Add myself to configure requires (if possible)
+      # Add myself to configure requires (if possible).
+      # A release's META already says which version it needs: keep that
+      # when a user configures it, whatever version is installed there.
       _merge(
          \%params,
-         _req('ExtUtils::MakeMaker::CPANfile' => $VERSION),
+         _req('ExtUtils::MakeMaker::CPANfile' => _released_with($root) || $VERSION),
          _eumm('6.52') ? 'CONFIGURE_REQUIRES' : undef,
       );
 
@@ -150,6 +152,20 @@ sub import {
     *main::WriteMakefile =
     *ExtUtils::MakeMaker::WriteMakefile = $writer;
   }
+}
+
+sub _released_with {
+  my $root = shift;
+  for my $file (map { catfile($root, $_) } qw/META.json META.yml/) {
+    next unless -f $file;
+    return eval {
+      require CPAN::Meta;
+      CPAN::Meta->load_file($file)->effective_prereqs
+        ->requirements_for('configure', 'requires')
+        ->requirements_for_module('ExtUtils::MakeMaker::CPANfile');
+    };
+  }
+  return;
 }
 
 sub _eumm {
