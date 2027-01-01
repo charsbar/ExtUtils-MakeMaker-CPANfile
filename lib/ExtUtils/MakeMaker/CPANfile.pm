@@ -150,6 +150,17 @@ sub import {
         last if _eumm('6.30_01');
         delete $params{LICENSE};
       }
+
+      # EUMM < 7.05_01 doesn't support version ranges, and treats them
+      # as 0. Use their minimum versions instead.
+      if (!_eumm('7.05_01')) {
+        for my $key (qw/PREREQ_PM BUILD_REQUIRES TEST_REQUIRES CONFIGURE_REQUIRES/) {
+          my $hash = $params{$key} or next;
+          $params{$key} = {
+            map { $_ => _min_version($hash->{$_}) } keys %$hash
+          };
+        }
+      }
     } else {
         print "cpanfile is not available: $@\n";
         exit 0; # N/A
@@ -208,6 +219,20 @@ sub _version {
   (defined $version && length $version) ? $version : '0';
 }
 
+# Returns the minimum version of a version range, such as
+# ">= 1.10, < 2.0" (1.10), "== 1.5" (1.5), or "> 1.0" (1.0, which
+# is the closest one EUMM understands), or 0 if it has no minimum.
+sub _min_version {
+  my $version = _version(shift);
+  return $version unless $version =~ /[\s<>=!,]/;
+
+  my $min = 0;
+  for my $part (split /\s*,\s*/, $version) {
+    $min = $1 if $part =~ /^\s*(?:>=|==|>)\s*(\S+)\s*$/;
+  }
+  $min;
+}
+
 sub _merge {
   my ($params, $requires, $key) = @_;
 
@@ -263,7 +288,12 @@ ExtUtils::MakeMaker doesn't know, to avoid warnings.
 
 =head2 complex version ranges
 
-As of this writing, complex version ranges are simply ignored.
+ExtUtils::MakeMaker supports version ranges (such as
+C<< >= 1.10, < 2.0 >>) since 7.05_01. With an older version of
+ExtUtils::MakeMaker, version ranges in WriteMakefile parameters
+(including those from C<cpanfile>) are replaced with their minimum
+versions (or C<0> if they have none), and the rest of the ranges
+are simply ignored.
 
 =head2 dynamic config
 
