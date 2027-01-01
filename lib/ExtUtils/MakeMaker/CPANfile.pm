@@ -195,7 +195,17 @@ sub _req {
 }
 
 sub _hash2req {
-  CPAN::Meta::Requirements->from_string_hash(shift);
+  my $hash = shift;
+  CPAN::Meta::Requirements->from_string_hash({
+    map { $_ => _version($hash->{$_}) } keys %{ $hash || {} }
+  });
+}
+
+# An empty/undefined version means any version, as in EUMM.
+# (Older CPAN::Meta::Requirements dies with it.)
+sub _version {
+  my $version = shift;
+  (defined $version && length $version) ? $version : '0';
 }
 
 sub _merge {
@@ -204,7 +214,7 @@ sub _merge {
   return unless $key && $requires;
 
   for my $module (keys %{ $params->{$key} || {} }) {
-    $requires->add_string_requirement($module => $params->{$key}{$module});
+    $requires->add_string_requirement($module => _version($params->{$key}{$module}));
   }
   my $new_hash = $requires->as_string_hash;
   return unless %$new_hash;
