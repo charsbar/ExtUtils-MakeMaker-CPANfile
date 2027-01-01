@@ -105,13 +105,13 @@ sub import {
           }
 
           if ($params{META_MERGE}{prereqs}) {
-              require CPAN::Meta::Requirements;
               for my $phase (keys %{$tmp_prereqs || {}}) {
                   for my $rel (keys %{$tmp_prereqs->{$phase} || {}}) {
-                     my $req1 = CPAN::Meta::Requirements->from_string_hash($tmp_prereqs->{$phase}{$rel});
-                     my $req2 = CPAN::Meta::Requirements->from_string_hash($params{META_MERGE}{prereqs}{$phase}{$rel});
-                     $req1->add_requirements($req2);
-                     $params{META_MERGE}{prereqs}{$phase} = $req1->as_string_hash;
+                     _merge(
+                         $params{META_MERGE}{prereqs}{$phase} ||= {},
+                         _hash2req($tmp_prereqs->{$phase}{$rel}),
+                         $rel,
+                     );
                   }
               }
           } else {
