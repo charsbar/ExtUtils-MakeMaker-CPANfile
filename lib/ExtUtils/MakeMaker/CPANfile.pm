@@ -157,7 +157,7 @@ sub import {
         for my $key (qw/PREREQ_PM BUILD_REQUIRES TEST_REQUIRES CONFIGURE_REQUIRES/) {
           my $hash = $params{$key} or next;
           $params{$key} = {
-            map { $_ => _min_version($hash->{$_}) } keys %$hash
+            map { $_ => _min_version($hash->{$_}, $_) } keys %$hash
           };
         }
       }
@@ -208,22 +208,40 @@ sub _req {
 sub _hash2req {
   my $hash = shift;
   CPAN::Meta::Requirements->from_string_hash({
-    map { $_ => _version($hash->{$_}) } keys %{ $hash || {} }
+    map { $_ => _version($hash->{$_}, $_) } keys %{ $hash || {} }
   });
 }
 
-# An empty/undefined version means any version, as in EUMM.
-# (Older CPAN::Meta::Requirements dies with it.)
+# An empty/undefined version means any version, and an unparsable one
+# falls back to a version in the same way as in EUMM (7.12 and later).
+# (CPAN::Meta::Requirements dies with an unparsable one, and older ones
+# also with an empty one.)
 sub _version {
-  my $version = shift;
-  (defined $version && length $version) ? $version : '0';
+  my ($version, $module) = @_;
+  return '0' unless defined $version && length $version;
+  $module = '' unless defined $module;
+  return $version if eval {
+    CPAN::Meta::Requirements->new->add_string_requirement($module => $version);
+    1;
+  };
+
+  # A number such as "1e3" is converted to a decimal one silently,
+  # and anything else to its leading digits (or 0) with a warning.
+  no warnings qw/numeric uninitialized/;
+  if ($version =~ m!^[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$!) {
+    return sprintf "%f", $version;
+  }
+  my ($fallback) = $version =~ /^([0-9.]+)/;
+  $fallback += 0;
+  warn "Unparsable version '$version' for prerequisite $module treated as $fallback\n";
+  "$fallback";
 }
 
 # Returns the minimum version of a version range, such as
 # ">= 1.10, < 2.0" (1.10), "== 1.5" (1.5), or "> 1.0" (1.0, which
 # is the closest one EUMM understands), or 0 if it has no minimum.
 sub _min_version {
-  my $version = _version(shift);
+  my $version = _version(@_);
   return $version unless $version =~ /[\s<>=!,]/;
 
   my $min = 0;
@@ -239,7 +257,7 @@ sub _merge {
   return unless $key && $requires;
 
   for my $module (keys %{ $params->{$key} || {} }) {
-    $requires->add_string_requirement($module => _version($params->{$key}{$module}));
+    $requires->add_string_requirement($module => _version($params->{$key}{$module}, $module));
   }
   my $new_hash = $requires->as_string_hash;
   return unless %$new_hash;
