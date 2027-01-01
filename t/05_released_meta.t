@@ -86,7 +86,7 @@ MK_END
 
   ok !system($^X, "Makefile.PL"), "$name: ran Makefile.PL";
   my $makefile = do { local $/; open my $fh, '<', "Makefile"; <$fh> } || '';
-  my ($version) = $makefile =~ /^#\s+CONFIGURE_REQUIRES\s*=>\s*\{[^}]*ExtUtils::MakeMaker::CPANfile=>q\[([^\]]*)\]/m;
+  ($version) = $makefile =~ /^#\s+CONFIGURE_REQUIRES\s*=>\s*\{[^}]*ExtUtils::MakeMaker::CPANfile=>q\[([^\]]*)\]/m;
   is $version, $expected, "$name: requires $expected";
 
   chdir $cwd;
