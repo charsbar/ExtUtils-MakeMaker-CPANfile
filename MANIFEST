@@ -10,3 +10,8 @@ t/02_meta_upgrade.t
 t/03_complex_prereqs.t
 t/04_old_eumm.t
 t/05_released_meta.t
+t/06_meta_merge_prereqs.t
+t/07_empty_version.t
+t/08_version_range.t
+t/09_invalid_version.t
+t/10_old_eumm_meta_spec.t
