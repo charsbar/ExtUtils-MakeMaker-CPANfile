@@ -27,5 +27,5 @@ MYMETA.*
 
 /ExtUtils-MakeMaker-CPANfile-*
 
-t/tmp/
+t/tmp-*/
 pm_to_blib
