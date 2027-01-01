@@ -6,17 +6,54 @@ use Test::More;
 plan skip_all => 'this is an author test.' unless $ENV{AUTHOR_TESTING};
 plan skip_all => 'requires WorePAN' unless eval { require WorePAN; WorePAN->VERSION(0.04); 1 };
 
+# Versions around the changes that matter to this module
+# (see the Changes of ExtUtils-MakeMaker)
 my @targets = qw(
     MSCHWERN/ExtUtils-MakeMaker-6.17.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.30.tar.gz
     MSCHWERN/ExtUtils-MakeMaker-6.31.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.44.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.46.tar.gz
     MSCHWERN/ExtUtils-MakeMaker-6.48.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.50.tar.gz
     MSCHWERN/ExtUtils-MakeMaker-6.52.tar.gz
     MSCHWERN/ExtUtils-MakeMaker-6.54.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.55_02.tar.gz
     MSCHWERN/ExtUtils-MakeMaker-6.56.tar.gz
+    CHORNY/ExtUtils-MakeMaker-6.57_05.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.58.tar.gz
     MSTROUT/ExtUtils-MakeMaker-6.59.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.63_02.tar.gz
     MSCHWERN/ExtUtils-MakeMaker-6.63_03.tar.gz
+    MSCHWERN/ExtUtils-MakeMaker-6.64.tar.gz
+    BINGOS/ExtUtils-MakeMaker-6.66.tar.gz
+    BINGOS/ExtUtils-MakeMaker-6.68.tar.gz
     BINGOS/ExtUtils-MakeMaker-6.76.tar.gz
+    BINGOS/ExtUtils-MakeMaker-7.04.tar.gz
+    BINGOS/ExtUtils-MakeMaker-7.06.tar.gz
+    BINGOS/ExtUtils-MakeMaker-7.24.tar.gz
+    BINGOS/ExtUtils-MakeMaker-7.26.tar.gz
+    BINGOS/ExtUtils-MakeMaker-7.28.tar.gz
+    BINGOS/ExtUtils-MakeMaker-7.78.tar.gz
 );
+# 6.17:    the minimum version this module requires (perl 5.8.1)
+# 6.30/31: before/after LICENSE (6.30_01)
+# 6.44/46: before/after META_ADD/META_MERGE (6.45_01)
+# 6.48:    MIN_PERL_VERSION (6.47_01)
+# 6.50/52: before/after CONFIGURE_REQUIRES (6.51_03)
+# 6.55_02/56: BUILD_REQUIRES (6.55_01), which this module uses since 6.56
+# 6.57_05: MYMETA.yml (6.57_02) but no MYMETA.json
+# 6.58:    MYMETA.json (6.57_07)
+# 6.63_02/63_03: before/after TEST_REQUIRES (6.63_03)
+# 6.64:    the first stable release with TEST_REQUIRES
+# 6.66/68: before/after the fix of RT#85406 (meta-spec in META_ADD/
+#          META_MERGE removes all prereqs) in 6.67_04
+# 7.04/06: before/after version ranges (7.05_01)
+# 7.24/26: before/after META_ADD/META_MERGE default meta version based
+#          on each other (7.25_01)
+# 7.26/28: before/after the fix of a metadata regression (RT#121913)
+#          in 7.27_01
+# 7.78:    the latest
 
 for my $dist (@targets) {
     my $worepan = WorePAN->new(
